@@ -4,7 +4,7 @@
 
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { diag, diagnosticsReport } from './diagnostics';
-import { isRefused } from './http-error';
+import { isContextInvalidated, isRefused } from './http-error';
 import { createMatchPanel, type MatchPanel, type PanelView } from './match-panel';
 import { decideMatch, MAX_CHOICES, type Candidate, type MatchDecision } from './matching';
 import { otherSite, siteLabels, type Site } from './sites';
@@ -18,7 +18,9 @@ export type Lookup =
   | { status: 'no-name' }
   | { status: 'loading' }
   | { status: 'done'; decision: MatchDecision; candidates: readonly Candidate[]; byUser: boolean }
-  | { status: 'failed'; refused: boolean };
+  | { status: 'failed'; refused: boolean }
+  /** The extension was reloaded since this page opened; searching needs a page reload. */
+  | { status: 'stale' };
 
 export interface ViewInput {
   canSearch: boolean;
@@ -41,6 +43,8 @@ export function chooseView(input: ViewInput): PanelView {
       return { kind: 'looking' };
     case 'failed':
       return { kind: 'retry', problem: lookup.refused ? 'refused' : 'failed' };
+    case 'stale':
+      return { kind: 'reload' };
     case 'no-name':
       return { kind: 'retry' };
     case 'done': {
@@ -129,7 +133,7 @@ export function createLookupController(ctx: ContentScriptContext, options: Looku
     } catch (error) {
       if (seq !== lookupSeq) return;
       diag(`${target} search failed`, error);
-      lookup = { status: 'failed', refused: isRefused(error) };
+      lookup = isContextInvalidated(error) ? { status: 'stale' } : { status: 'failed', refused: isRefused(error) };
     }
     refresh();
   }

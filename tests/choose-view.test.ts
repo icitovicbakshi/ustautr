@@ -55,6 +55,10 @@ describe('what a profile page offers', () => {
     expect(view({ lookup: { status: 'failed', refused: false } })).toEqual({ kind: 'retry', problem: 'failed' });
   });
 
+  it('asks for a page refresh when the extension was reloaded since the page opened', () => {
+    expect(view({ lookup: { status: 'stale' } })).toEqual({ kind: 'reload' });
+  });
+
   it('says so when the other site refused an automatic search', () => {
     expect(view({ lookup: { status: 'failed', refused: true } })).toEqual({ kind: 'retry', problem: 'refused' });
   });

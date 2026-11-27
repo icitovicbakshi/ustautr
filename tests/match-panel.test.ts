@@ -167,6 +167,14 @@ describe('match panel', () => {
     expect(root.querySelector('button[aria-label="Diagnostics copied to the clipboard"]')).toBeTruthy();
   });
 
+  it('asks for a page refresh, not a retry, after the extension was reloaded', () => {
+    const { root, control } = renderPanel({ view: { kind: 'reload' } });
+
+    expect(root.textContent).toContain('Refresh the page');
+    expect(control('Refresh page').className).toContain('primary');
+    expect(root.querySelector('input')).toBeNull();
+  });
+
   it('makes the prefilled site search the main action when the other site refuses automatic search', () => {
     const { root, control } = renderPanel({ site: 'utr', view: { kind: 'retry', problem: 'refused' } });
 

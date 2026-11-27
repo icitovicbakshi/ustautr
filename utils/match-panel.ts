@@ -13,6 +13,8 @@ export type PanelView =
   | { kind: 'match'; candidate: Candidate }
   | { kind: 'choose'; candidates: readonly Candidate[] }
   | { kind: 'retry'; problem?: 'no-results' | 'failed' | 'refused' }
+  /** The extension was reloaded or updated since this page opened. */
+  | { kind: 'reload' }
   | { kind: 'manual' };
 
 export interface PanelModel {
@@ -182,6 +184,13 @@ function renderBody(model: PanelModel, actions: PanelActions): (Node | string)[]
         el('div', { className: 'divider' }, 'None of these?'),
         nameSearch(model, actions, target, 'Search a different name'),
         searchPage('secondary') ?? '',
+      ];
+
+    case 'reload':
+      return [
+        el('p', { className: 'eyebrow' }, 'Page needs a refresh'),
+        el('p', {}, `The extension was updated since this page opened. Refresh the page to search ${target} again.`),
+        el('button', { className: 'btn primary block', onclick: () => location.reload() }, 'Refresh page'),
       ];
 
     case 'retry': {
