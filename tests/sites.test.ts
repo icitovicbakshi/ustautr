@@ -24,6 +24,12 @@ describe('USTA profile URLs', () => {
     expect(ustaUaidFromLocation({ pathname: profilePath, hash: '#uaid=2019726203&tab=tournaments' })).toBe('2019726203');
   });
 
+  it('reads the uaid on the signed-in family player page', () => {
+    expect(ustaUaidFromLocation({ pathname: '/en/home/myaccount/family/player.html', hash: '#uaid=2019286081&tab1=about' })).toBe(
+      '2019286081',
+    );
+  });
+
   it('ignores other pages and profiles without a uaid', () => {
     expect(ustaUaidFromLocation({ pathname: '/en/home.html', hash: '#uaid=2019726203' })).toBeNull();
     expect(ustaUaidFromLocation({ pathname: profilePath, hash: '#tab=tournaments' })).toBeNull();

@@ -10,7 +10,7 @@ import { siteLabels, type Site } from './sites';
 export interface SiteAdapter {
   site: Site;
   /** The player id for the current page, or null when this isn't a profile page. */
-  profileIdFromLocation(loc: Location): string | null;
+  profileIdFromLocation(loc: Pick<Location, 'pathname' | 'hash'>): string | null;
   /**
    * Where the player's name comes from. `load` fetches it by id (preferred: exact and fast); `read` takes it from
    * the rendered page and is used when there's no `load`, or when `load` fails.
@@ -65,8 +65,12 @@ export function runProfilePage(ctx: ContentScriptContext, adapter: SiteAdapter):
       });
   }
 
-  function onLocationChange() {
-    const id = adapter.profileIdFromLocation(location);
+  /**
+   * `url` must come from the event: in Chrome, WXT fires `wxt:locationchange` from the Navigation API's `navigate`
+   * event, which runs before the URL commits, so `location` still holds the previous page at that point.
+   */
+  function onLocationChange(url: Pick<Location, 'pathname' | 'hash'>) {
+    const id = adapter.profileIdFromLocation(url);
     if (id === profileId) return;
     profileId = id;
     stopNameWatch?.();
@@ -78,8 +82,8 @@ export function runProfilePage(ctx: ContentScriptContext, adapter: SiteAdapter):
   }
 
   ctx.onInvalidated(() => stopNameWatch?.());
-  ctx.addEventListener(window, 'wxt:locationchange', onLocationChange);
-  onLocationChange();
+  ctx.addEventListener(window, 'wxt:locationchange', (event) => onLocationChange(event.newUrl));
+  onLocationChange(location);
 }
 
 /** How long to keep looking for the player's name on the page after a profile loads. */

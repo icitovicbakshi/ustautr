@@ -49,6 +49,13 @@ export function utrProfileIdFromPath(pathname: string): string | null {
 
 const USTA_PROFILE_PATH = '/en/home/play/player-search/profile.html';
 
+/**
+ * Pages that show one player, with the uaid in the fragment the same way. The public profile is the one the
+ * extension links to; the family page (`myaccount/family/player.html#uaid=…&tab1=about`) is where a signed-in
+ * parent views their own players.
+ */
+const USTA_PLAYER_PATHS = new Set([USTA_PROFILE_PATH, '/en/home/myaccount/family/player.html']);
+
 const USTA_SEARCH_PATH = '/en/home/play/player-search.html';
 
 /** Marks a USTA search page the extension opened to find a player, so it doesn't act on the user's own searches. */
@@ -73,6 +80,6 @@ export function ustaProfileUrl(uaid: string): string {
 
 /** Extracts a USTA uaid from a profile page location, or null if this isn't a profile page. */
 export function ustaUaidFromLocation(loc: Pick<Location, 'pathname' | 'hash'>): string | null {
-  if (loc.pathname !== USTA_PROFILE_PATH) return null;
+  if (!USTA_PLAYER_PATHS.has(loc.pathname)) return null;
   return new URLSearchParams(loc.hash.replace(/^#/, '')).get('uaid') || null;
 }
