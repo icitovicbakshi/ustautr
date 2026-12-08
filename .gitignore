@@ -27,3 +27,6 @@ web-ext.config.ts
 
 # Captured site responses for development; may contain player data
 samples/
+
+# Local build counter (see wxt.config.ts)
+.build-number.json

@@ -2,7 +2,7 @@
   "name": "ustautr",
   "description": "Cross-link player profiles between USTA and UTR",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "scripts": {
     "dev": "wxt",
