@@ -1,4 +1,10 @@
 import { defineConfig } from 'wxt';
+import packageJson from './package.json' with { type: 'json' };
+
+/** Local build time, e.g. "Dec 7 21:45". */
+function buildStamp(): string {
+  return new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+}
 
 // Chrome and Edge share the same MV3 build; Edge loads the Chrome output as-is.
 // See https://wxt.dev/api/reference/wxt/interfaces/inlineconfig.html
@@ -11,6 +17,9 @@ export default defineConfig({
     developmentIndicator: 'overlay',
   },
   manifest: {
+    // Shown on the extensions page and in diagnostics instead of the bare version, so it's easy to confirm
+    // the browser loaded the latest build. `version` stays as in package.json (the stores read that one).
+    version_name: `${packageJson.version} (built ${buildStamp()})`,
     name: 'USTA ⇄ UTR',
     description: 'Jump between a player\'s USTA and UTR profiles.',
     permissions: ['storage'],

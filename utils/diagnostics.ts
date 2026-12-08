@@ -15,8 +15,16 @@ export function diag(message: string, details?: unknown): void {
 
 /** The report the user can paste: extension version, page, browser, then the log. */
 export function diagnosticsReport(): string {
-  const version = safe(() => browser.runtime.getManifest().version) ?? 'unknown';
+  const version = extensionVersion();
   return [`USTA ⇄ UTR ${version}`, `Page: ${location.href}`, `Browser: ${navigator.userAgent}`, '', ...entries].join('\n');
+}
+
+/** The version with its build time ("0.1.0 (built Dec 7 21:45)"), to confirm which build is running. */
+export function extensionVersion(): string {
+  return safe(() => {
+    const manifest = browser.runtime.getManifest();
+    return manifest.version_name ?? manifest.version;
+  }) ?? 'unknown (extension was reloaded; refresh the page)';
 }
 
 /** Field names of an object, to describe an API response without its values. */

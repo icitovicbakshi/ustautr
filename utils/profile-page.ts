@@ -2,7 +2,7 @@
 // which finds the same person on the other site. Each site supplies a small adapter.
 
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
-import { diag } from './diagnostics';
+import { diag, extensionVersion } from './diagnostics';
 import { createLookupController } from './lookup-controller';
 import type { Candidate } from './matching';
 import { siteLabels, type Site } from './sites';
@@ -27,8 +27,13 @@ export interface SiteAdapter {
 
 export function runProfilePage(ctx: ContentScriptContext, adapter: SiteAdapter): void {
   const { site } = adapter;
+  diag(`Extension ${extensionVersion()} running on ${siteLabels[site]}`, {
+    path: location.pathname,
+    frame: window === window.top ? 'top' : 'iframe',
+  });
   const controller = createLookupController(ctx, { site, find: adapter.findOnOtherSite });
-  let profileId: string | null = null;
+  // undefined until the first check, so a page that isn't a profile is still logged once.
+  let profileId: string | null | undefined;
   let stopNameWatch: (() => void) | null = null;
 
   function onNameFound(found: string | null, source: string) {
@@ -75,7 +80,11 @@ export function runProfilePage(ctx: ContentScriptContext, adapter: SiteAdapter):
     profileId = id;
     stopNameWatch?.();
     stopNameWatch = null;
-    if (!id) return controller.stop();
+    if (!id) {
+      // Logged so a missing panel can be told apart from the extension not running at all.
+      diag(`Not a ${siteLabels[site]} profile page`, { path: url.pathname });
+      return controller.stop();
+    }
     diag(`${siteLabels[site]} profile page`, { path: location.pathname });
     controller.start();
     loadPlayerName(id);

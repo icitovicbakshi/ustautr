@@ -108,11 +108,12 @@ export function createLookupController(ctx: ContentScriptContext, options: Looku
 
   function refresh() {
     if (!active) {
+      if (panel) diag('Removing the panel: no player on this page');
       panel?.remove();
       panel = null;
       return;
     }
-    panel ??= createMatchPanel(actions);
+    panel ??= createMatchPanel(actions, { keepAttached: true });
     panel.render({ site, name, view: chooseView({ canSearch, lookup, showAlternatives }), collapsed, sameTab });
   }
 
@@ -175,7 +176,10 @@ export function createLookupController(ctx: ContentScriptContext, options: Looku
     },
   };
 
-  ctx.onInvalidated(() => panel?.remove());
+  ctx.onInvalidated(() => {
+    if (panel) diag('Removing the panel: the extension was reloaded or a newer copy started on this page');
+    panel?.remove();
+  });
 
   return {
     start() {

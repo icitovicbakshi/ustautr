@@ -30,6 +30,18 @@ afterEach(() => {
 });
 
 describe('match panel', () => {
+  it('puts itself back when the page re-renders its body (single-page apps)', async () => {
+    const panel = createMatchPanel(actionSpies(), { keepAttached: true });
+    panel.render({ site: 'utr', name: 'Alex Rivera', view: { kind: 'manual' }, collapsed: false });
+
+    document.body.replaceChildren(document.createElement('main'));
+    await Promise.resolve(); // mutation observers run as a microtask
+
+    expect(document.querySelector('ustautr-panel')).toBeTruthy();
+    panel.remove();
+    expect(document.querySelector('ustautr-panel')).toBeNull();
+  });
+
   it('offers a search of the other site, run only when the user clicks', () => {
     const { root, control, actions } = renderPanel({ view: { kind: 'ready' } });
 

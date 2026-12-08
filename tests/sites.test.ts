@@ -7,6 +7,12 @@ describe('UTR profile URLs', () => {
     expect(utrProfileIdFromPath('/profiles/247320/results')).toBe('247320');
   });
 
+  it('reads the profile id from the singular /profile/ path too', () => {
+    expect(utrProfileIdFromPath('/profile/4341511')).toBe('4341511');
+    expect(utrProfileIdFromPath('/profile/4341511/stats')).toBe('4341511');
+    expect(utrProfileIdFromPath('/profilesettings/123')).toBeNull();
+  });
+
   it('ignores pages that are not profiles', () => {
     expect(utrProfileIdFromPath('/search')).toBeNull();
     expect(utrProfileIdFromPath('/')).toBeNull();

@@ -36,9 +36,9 @@ export function utrProfileUrl(profileId: string): string {
   return `https://app.utrsports.net/profiles/${encodeURIComponent(profileId)}`;
 }
 
-/** Extracts a UTR profile id from a URL path such as /profiles/247320. */
+/** Extracts a UTR profile id from a URL path such as /profiles/247320 or /profile/247320 (UTR uses both). */
 export function utrProfileIdFromPath(pathname: string): string | null {
-  return /^\/profiles\/(\d+)/.exec(pathname)?.[1] ?? null;
+  return /^\/profiles?\/(\d+)(?:\/|$)/.exec(pathname)?.[1] ?? null;
 }
 
 // ---- USTA ---------------------------------------------------------------

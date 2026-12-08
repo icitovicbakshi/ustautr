@@ -3,6 +3,7 @@
 // Pure view: state comes in, user intents go out.
 
 import brandIconSvg from '~/assets/icon.svg?raw';
+import { diag } from './diagnostics';
 import type { Candidate } from './matching';
 import { handoffUrl, otherSite, profileUrl, searchUrl, siteLabels, type Site } from './sites';
 
@@ -40,11 +41,31 @@ export interface MatchPanel {
   remove(): void;
 }
 
-export function createMatchPanel(actions: PanelActions): MatchPanel {
+/** Stop re-adding the panel after this many removals by the page, rather than fight it forever. */
+const MAX_REATTACHES = 20;
+
+export function createMatchPanel(actions: PanelActions, { keepAttached = false } = {}): MatchPanel {
   const host = document.createElement('ustautr-panel');
   const root = host.attachShadow({ mode: 'open' });
   document.body.append(host);
   let wasCollapsed: boolean | undefined;
+
+  // Single-page apps (UTR is React/Next.js) can re-render <body> and drop elements they didn't create, the panel
+  // included. Put it back, and log it so diagnostics show the page did this.
+  let reattaches = 0;
+  const watcher = keepAttached
+    ? new MutationObserver(() => {
+        if (host.isConnected) return;
+        if (++reattaches > MAX_REATTACHES) {
+          diag('The page keeps removing the panel; giving up', { reattaches: MAX_REATTACHES });
+          watcher?.disconnect();
+          return;
+        }
+        diag('The page removed the panel; adding it back', { reattaches });
+        document.body.append(host);
+      })
+    : null;
+  watcher?.observe(document.documentElement, { childList: true, subtree: true });
 
   return {
     render(model) {
@@ -54,6 +75,7 @@ export function createMatchPanel(actions: PanelActions): MatchPanel {
       root.replaceChildren(el('style', { textContent: STYLES }), renderPanel(model, actions, animate));
     },
     remove() {
+      watcher?.disconnect();
       host.remove();
     },
   };
