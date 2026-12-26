@@ -68,6 +68,16 @@ Order of work:
 
 Showing ratings or rankings from one site on the other site's pages (for example, UTR ratings in a USTA draw) is deliberately out of scope for now. It republishes paid data, so it needs its own decision.
 
+## Toolbar popup
+
+Clicking the extension's icon opens a search on any page: type a name, press Enter or **Go**, and both sites are searched at once. Each site gets its own section, so a slow or unavailable site never holds up the other.
+
+- **UTR:** searched directly from the popup (an extension page, so the UTR host permission applies), signed out. Results show details and the rating as UTR shows it, best name matches first.
+- **USTA:** USTA refuses its search API from the extension (403), so the popup never calls it. When the current tab is a USTA page, the popup asks the extension's script on that page to run the search there, the same way the hand-off does, and lists the results inline. Elsewhere it offers **Find {name} on USTA**, which opens the hand-off tab. No new permission: messaging the extension's own script needs only the current tab's id.
+- Nothing typed is stored. The footer shows the installed version, to confirm which build is loaded.
+
+Code: `utils/popup-lookup.ts` (logic), `utils/popup-view.ts` (view), `entrypoints/popup/` (wiring). The popup and the on-page panel share their components and styles (`utils/ui/`), and every cross-site request is listed in `utils/lookup-messages.ts`.
+
 ## Icon
 
 One source, `assets/icon.svg`: a hard-court-blue tile with faint court lines, two arrows out and back, and an optic-yellow ball at the start (the ball crosses the court and returns). WXT's auto-icons module renders every PNG size at build; the panel's header mark and collapsed chip inline the same SVG. Generic by design: no USTA or UTR logos or colors.

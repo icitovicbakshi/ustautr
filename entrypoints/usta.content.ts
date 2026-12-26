@@ -10,6 +10,9 @@ export default defineContentScript({
     });
     // A USTA search page opened by "Find on USTA" from a UTR profile: search from here and offer the player.
     runHandoffPage(ctx, { from: 'utr', handoffFromLocation: ustaHandoffFromLocation, find: searchUstaPlayers });
+    // The toolbar popup, opened while this USTA page is the current tab: search USTA from here, as the page itself
+    // would. USTA refuses the same search from the extension directly.
+    serveLookups({ 'usta-search': (request) => searchUstaPlayers(request.query) });
   },
 });
 

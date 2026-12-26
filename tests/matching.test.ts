@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decideMatch, nameTokens, type Candidate } from '../utils/matching';
+import { decideMatch, nameTokens, rankByName, type Candidate } from '../utils/matching';
 
 function utr(id: string, name: string): Candidate {
   return { player: { site: 'utr', id, name }, details: '' };
@@ -40,5 +40,17 @@ describe('choosing the match', () => {
 
   it('finds nothing for an empty name', () => {
     expect(decideMatch('  ', [utr('1', 'Sam Klein')])).toEqual({ kind: 'none' });
+  });
+});
+
+describe('ranking results for a typed name', () => {
+  it('puts exact names first, then close names, then the rest, keeping search order within each', () => {
+    const results = [utr('1', 'Alexis Klein'), utr('2', 'A. Rivera'), utr('3', 'Alex Rivera'), utr('4', 'Alex Rivera'), utr('5', 'Sam Rivera')];
+
+    expect(rankByName('alex rivera', results).map((c) => c.player.id)).toEqual(['3', '4', '2', '1', '5']);
+  });
+
+  it('keeps every result', () => {
+    expect(rankByName('Nobody Here', [utr('1', 'Alexis Klein')])).toHaveLength(1);
   });
 });

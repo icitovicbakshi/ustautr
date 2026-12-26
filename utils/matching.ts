@@ -74,3 +74,21 @@ function isCloseName(candidate: string[], target: string[]): boolean {
   if (!first || !last) return false;
   return candidate.includes(last) && candidate[0]?.[0] === first[0];
 }
+
+/**
+ * For a name the user typed: every result, best first. Exact full-name matches, then close names (same last name and
+ * first initial), then the rest, each group in the site's own search order. Nothing is dropped: the user is looking.
+ */
+export function rankByName(name: string, candidates: readonly Candidate[]): Candidate[] {
+  const target = nameTokens(name);
+  const score = (candidate: Candidate) => {
+    const tokens = nameTokens(candidate.player.name);
+    if (sameTokens(tokens, target)) return 0;
+    if (isCloseName(tokens, target)) return 1;
+    return 2;
+  };
+  return candidates
+    .map((candidate, index) => ({ candidate, index, score: score(candidate) }))
+    .sort((a, b) => a.score - b.score || a.index - b.index)
+    .map(({ candidate }) => candidate);
+}
